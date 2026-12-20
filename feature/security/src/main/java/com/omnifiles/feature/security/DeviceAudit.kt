@@ -79,10 +79,16 @@ object DeviceAudit {
         return checks
     }
 
-    /** 0 to 100, for a headline number. */
+    /** 0 to 100: OK earns full credit, WARN earns 25%, and BAD earns none. */
     fun score(checks: List<AuditCheck>): Int {
         if (checks.isEmpty()) return 0
-        val points = checks.sumOf { when (it.status) { Status.OK -> 2; Status.WARN -> 1; Status.BAD -> 0 }.toInt() }
-        return points * 100 / (checks.size * 2)
+        val points = checks.sumOf {
+            when (it.status) {
+                Status.OK -> 4
+                Status.WARN -> 1
+                Status.BAD -> 0
+            }.toInt()
+        }
+        return points * 100 / (checks.size * 4)
     }
 }

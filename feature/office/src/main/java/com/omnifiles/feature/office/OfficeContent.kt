@@ -599,7 +599,7 @@ private fun EditableText(
     Text(text, style = style, fontWeight = weight, modifier = m)
 }
 
-/** Slide cards. PowerPoint (.pptx) text is editable; OpenDocument presentations are view-only. */
+/** Slide cards. PowerPoint and OpenDocument text can be edited when the reader marks it safe. */
 @Composable
 private fun PptxView(file: File, deck: PptxDocument, session: OfficeSession, canEdit: Boolean, isOdp: Boolean) {
     val pending = remember { mutableStateMapOf<ParaKey, String>() }

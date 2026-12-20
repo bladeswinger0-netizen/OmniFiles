@@ -97,7 +97,9 @@ class OdfReadersTest {
         val deck = OoxmlPackage.open(file).use { OdfReader.readSlides(it) }
         val slide = deck.slides.single()
         assertEquals("Hello", slide.title)
-        assertEquals(listOf(SlideParagraph("Point", 0, true)), slide.body)
+        assertEquals(0, slide.titleIndex)
+        assertTrue(slide.titleEditable)
+        assertEquals(listOf(SlideParagraph("Point", 0, true, 1, true)), slide.body)
     }
 
     @Test fun odt_editFlattensToTheParagraphStyleKeepsSpacesAndProtectsComplexParagraphs() {

@@ -140,15 +140,22 @@ internal class SevenZReader(file: File, password: String?) : ArchiveReader {
     }
 
     init {
-        val encrypted = raw.any { (_, e) -> e.contentMethods?.any { it.method == SevenZMethod.AES256SHA256 } == true }
+        // Opening the entry builds the decoder stack and populates contentMethods.
+        // Inspecting contentMethods before this point misses encrypted entries.
         val first = raw.firstOrNull { (_, e) -> !e.isDirectory && e.size > 0 }
-        if (encrypted && first != null) {
+        if (first != null) {
             try {
-                open(first.first).use { probe(it) } // 7z has no password verifier: a wrong password shows up as corrupt data
+                open(first.first).use { probe(it) }
             } catch (e: PasswordRequiredException) {
-                runCatching { sz.close() }; throw ArchivePasswordException(wrong = false)
+                runCatching { sz.close() }
+                throw ArchivePasswordException(wrong = false)
             } catch (e: Exception) {
-                runCatching { sz.close() }; throw ArchivePasswordException(wrong = true)
+                val encrypted = first.second.contentMethods?.any {
+                    it.method == SevenZMethod.AES256SHA256
+                } == true
+                runCatching { sz.close() }
+                if (encrypted) throw ArchivePasswordException(wrong = true)
+                throw e
             }
         }
     }
@@ -194,7 +201,7 @@ internal class RarReader(file: File, password: String?) : ArchiveReader {
 
 /** tar, tar.gz, tar.bz2, tar.xz. Streams are sequential, so open() rescans to the entry. */
 internal class TarReader(private val file: File, private val lname: String) : ArchiveReader {
-    private fun stream(): TarArchiveInputStream {
+    private fun openTarStream(): TarArchiveInputStream {
         val raw = BufferedInputStream(FileInputStream(file))
         val s: InputStream = when {
             lname.endsWith(".gz") || lname.endsWith(".tgz") -> GZIPInputStream(raw)
@@ -206,7 +213,7 @@ internal class TarReader(private val file: File, private val lname: String) : Ar
     }
 
     override val entries: List<EntryInfo> = buildList {
-        stream().use { tis ->
+        openTarStream().use { tis ->
             while (true) {
                 val e = tis.nextEntry ?: break
                 val p = normalizeEntryName(e.name) ?: continue
@@ -216,7 +223,7 @@ internal class TarReader(private val file: File, private val lname: String) : Ar
     }
 
     override fun open(path: String): InputStream {
-        val tis = stream()
+        val tis = openTarStream()
         while (true) {
             val e = tis.nextEntry ?: run { tis.close(); throw FileNotFoundException(path) }
             if (normalizeEntryName(e.name) == path) {

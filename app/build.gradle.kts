@@ -7,7 +7,7 @@ plugins {
 }
 android {
     namespace = "com.omnifiles.app"
-    compileSdk = 37
+    compileSdk { version = release(37) { minorApiLevel = 1 } }
     defaultConfig {
         applicationId = "com.omnifiles.app"
         minSdk = 28        // androidx.pdf (read/render) supports API 28+

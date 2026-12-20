@@ -6,7 +6,7 @@ plugins {
 }
 android {
     namespace = "com.omnifiles.feature.security"
-    compileSdk = 37
+    compileSdk { version = release(37) { minorApiLevel = 1 } }
     defaultConfig { minSdk = 28 }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     buildFeatures { compose = true }
@@ -17,6 +17,7 @@ dependencies {
     implementation(project(":core:net"))   // SecretBox: encrypts the optional API keys
     implementation(project(":core:ui"))
     implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.activity.compose)
     implementation(libs.lifecycle.runtime.compose)
     implementation(libs.coroutines.android)
     implementation(libs.kotlinx.serialization.json)

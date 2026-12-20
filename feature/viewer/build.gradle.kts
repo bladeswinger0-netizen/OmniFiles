@@ -6,7 +6,7 @@ plugins {
 }
 android {
     namespace = "com.omnifiles.feature.viewer"
-    compileSdk = 37
+    compileSdk { version = release(37) { minorApiLevel = 1 } }
     defaultConfig { minSdk = 28 }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     buildFeatures { compose = true }
@@ -26,4 +26,5 @@ dependencies {
     implementation(libs.media3.exoplayer)
     implementation(libs.media3.ui)
     implementation(libs.pdf.compose)
+    implementation("androidx.pdf:pdf-document-service:1.0.0-beta01")
 }

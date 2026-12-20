@@ -5,7 +5,7 @@ import org.xmlpull.v1.XmlPullParser
 /**
  * [index] addresses the paragraph inside its slide (every a:p counts, hidden placeholders included), which is how
  * [PptxEditor] finds it again. [editable] is false for text with fields or links: those are never rewritten.
- * The defaults let the OpenDocument reader reuse these models read-only.
+ * Defaults keep paragraphs read-only unless a reader explicitly supplies editable indexes.
  */
 internal data class SlideParagraph(val text: String, val level: Int, val bullet: Boolean, val index: Int = -1, val editable: Boolean = false)
 
