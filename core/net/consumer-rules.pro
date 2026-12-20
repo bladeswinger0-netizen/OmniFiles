@@ -1,0 +1,11 @@
+# JSch looks algorithms up by class name; SMBJ/mbassador use reflection. Optional integrations are not on Android.
+-keep class com.jcraft.jsch.** { *; }
+-keep class net.engio.mbassador.** { *; }
+-keep class com.hierynomus.** { *; }
+-dontwarn com.jcraft.jsch.**
+-dontwarn org.slf4j.**
+-dontwarn org.ietf.jgss.**
+-dontwarn javax.naming.**
+-dontwarn javax.security.auth.kerberos.**
+-dontwarn org.bouncycastle.**
+-dontwarn net.engio.mbassador.**

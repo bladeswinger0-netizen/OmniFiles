@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+
+      # No wrapper jar is committed yet, so Gradle is installed by the action.
+      # After running `gradle wrapper --gradle-version 9.7.1` once and committing the wrapper,
+      # delete `gradle-version` and call ./gradlew instead.
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: 9.7.1
+          cache-provider: basic
+
+      - name: Audit project wiring and source
+        run: |
+          python3 tools/audit.py
+          python3 tools/lint_kotlin.py
+
+      - name: Accept Android SDK licenses
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+
+      - name: Unit tests, lint, debug build
+        run: gradle --no-daemon testDebugUnitTest lintDebug assembleDebug
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: reports
+          path: |
+            **/build/reports/tests/
+            **/build/reports/lint-results-debug.html
+          if-no-files-found: ignore
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: debug-apk
+          path: app/build/outputs/apk/debug/*.apk

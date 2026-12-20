@@ -1,0 +1,5 @@
+-dontwarn org.brotli.**
+-dontwarn com.github.luben.zstd.**
+-dontwarn org.slf4j.**
+-dontwarn org.objectweb.asm.**
+-dontwarn javax.annotation.**
