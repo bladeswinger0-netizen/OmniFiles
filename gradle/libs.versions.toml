@@ -1,6 +1,6 @@
 # All versions checked against official release pages / registries (see docs/AUDIT.md for the latest audit).
 [versions]
-agp = "9.3.3"
+agp = "9.5.3"
 kotlin = "2.4.20"
 ksp = "2.3.10"
 hilt = "2.60.1"
