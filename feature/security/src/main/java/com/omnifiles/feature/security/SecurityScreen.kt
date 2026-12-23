@@ -69,7 +69,7 @@ private fun describe(r: Reputation) = when (r) {
     is Reputation.Clean -> "${r.source}: no detections. ${r.detail}"
     is Reputation.Unknown -> "${r.source}: not in its database (that is neither good nor bad)"
     is Reputation.Failed -> "${r.source}: ${r.message}"
-    is Reputation.NoKey -> "${r.source}: add a free API key to enable"
+    is Reputation.NoKey -> "${r.source}: online lookup skipped — no API key configured; on-device checks still work normally"
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
