@@ -172,13 +172,30 @@ fun BrowserScreen(onOpenFile: (VirtualFile) -> Unit, vm: BrowserViewModel = hilt
     ) { pad ->
         Column(Modifier.padding(pad).fillMaxSize()) {
             if (state.busy || state.loading || state.searching) LinearProgressIndicator(Modifier.fillMaxWidth())
+            if (!state.searchActive && !state.selecting && state.current != null) {
+                val folders = state.items.count { it.isDirectory }
+                val files = state.items.size - folders
+                Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)) {
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(state.current?.name ?: "Files", style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text("Current location", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        Text("$folders folders  ·  $files files", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                    }
+                }
+            }
             Box(Modifier.fillMaxSize()) {
                 when {
                     state.searchActive -> SearchResults(state, vm::isArchive) { f ->
                         if (f.isDirectory) vm.openFromSearch(f) else open(f)
                     }
                     state.error != null -> Text("Error: ${state.error}", Modifier.padding(16.dp))
-                    state.items.isEmpty() && !state.loading -> Text("Empty folder", Modifier.padding(16.dp))
+                    state.items.isEmpty() && !state.loading -> Column(Modifier.fillMaxSize().padding(32.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+                        Icon(Icons.Default.FolderOpen, null, Modifier.size(52.dp), tint = MaterialTheme.colorScheme.primary)
+                        Text("Nothing here yet", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 12.dp))
+                        Text("Create a folder or copy files into this location to get started.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp))
+                    }
                     grid -> LazyVerticalGrid(
                         columns = GridCells.Adaptive(104.dp),
                         contentPadding = PaddingValues(8.dp),
