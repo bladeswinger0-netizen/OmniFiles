@@ -5,12 +5,15 @@ import android.provider.DocumentsContract
 import android.text.format.Formatter
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -91,6 +94,7 @@ fun HomeScreen(onOpenRoot: (String) -> Unit, onOpenTool: (HomeTool) -> Unit, onO
         },
     ) { pad ->
         LazyColumn(Modifier.padding(pad), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            item { DashboardHero(storage, connections.size + safRoots.size, onOpenTool) }
             item { Section("Storage") }
             items(storage, key = { it.rootId }) { s -> StorageCardView(s) { onOpenRoot(s.rootId) } }
 
@@ -170,6 +174,39 @@ fun HomeScreen(onOpenRoot: (String) -> Unit, onOpenTool: (HomeTool) -> Unit, onO
     }
 }
 
+@Composable
+private fun DashboardHero(storage: List<StorageCard>, connected: Int, onOpenTool: (HomeTool) -> Unit) {
+    val hour = java.time.LocalTime.now().hour
+    val greeting = when (hour) { in 5..11 -> "Good morning"; in 12..16 -> "Good afternoon"; in 17..21 -> "Good evening"; else -> "Welcome back" }
+    val used = storage.sumOf { it.used }
+    val total = storage.sumOf { it.total }
+    val ratio = if (total > 0) (used.toFloat() / total).coerceIn(0f, 1f) else 0f
+    val progress by animateFloatAsState(ratio, animationSpec = tween(900), label = "dashboard-storage")
+    ElevatedCard(modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(20.dp)) {
+            Text(greeting, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+            Text("Your files. In control.", style = MaterialTheme.typography.headlineSmall)
+            Text("A smarter space for everything you keep.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Row(Modifier.fillMaxWidth().padding(top = 18.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                Column(Modifier.weight(1f)) {
+                    Text("STORAGE USED", style = MaterialTheme.typography.labelSmall)
+                    Text(if (total > 0) Formatter.formatShortFileSize(LocalContext.current, used) else "Checking…", style = MaterialTheme.typography.titleLarge)
+                    Text(if (total > 0) "of " + Formatter.formatShortFileSize(LocalContext.current, total) else "Local volumes", style = MaterialTheme.typography.labelSmall)
+                }
+                Column(Modifier.weight(1f)) {
+                    Text("CONNECTED", style = MaterialTheme.typography.labelSmall)
+                    Text(connected.toString(), style = MaterialTheme.typography.titleLarge)
+                    Text("cloud & network locations", style = MaterialTheme.typography.labelSmall)
+                }
+            }
+            LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth().padding(top = 12.dp).height(6.dp))
+            Row(Modifier.fillMaxWidth().padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                androidx.compose.material3.FilledTonalButton(onClick = { onOpenTool(HomeTool.ANALYZER) }, modifier = Modifier.weight(1f)) { Icon(Icons.Default.PieChart, null); Text("  Analyze") }
+                androidx.compose.material3.FilledTonalButton(onClick = { onOpenTool(HomeTool.CLEANER) }, modifier = Modifier.weight(1f)) { Icon(Icons.Default.CleaningServices, null); Text("  Clean up") }
+            }
+        }
+    }
+}
 @Composable
 private fun Section(text: String) {
     Text(text, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 12.dp))
