@@ -24,6 +24,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -80,6 +81,20 @@ fun CleanerScreen(onBack: () -> Unit, vm: CleanerViewModel = hiltViewModel()) {
                         val total = s.selected.sumOf { sizes[it] ?: 0L }
                         Column(Modifier.fillMaxSize()) {
                             LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                item {
+                                    Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
+                                        Column(Modifier.padding(18.dp)) {
+                                            Text("Cleanup overview", style = MaterialTheme.typography.titleMedium)
+                                            Text(Formatter.formatShortFileSize(ctx, total), style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 4.dp))
+                                            Text("Selected for review", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                            Row(Modifier.fillMaxWidth().padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                                                Column(Modifier.weight(1f)) { Text("${s.selected.size}", style = MaterialTheme.typography.titleLarge); Text("items selected", style = MaterialTheme.typography.labelSmall) }
+                                                Column(Modifier.weight(1f)) { Text("${r.junk.values.sumOf { it.size }}", style = MaterialTheme.typography.titleLarge); Text("junk candidates", style = MaterialTheme.typography.labelSmall) }
+                                                Column(Modifier.weight(1f)) { Text("${r.duplicates.size}", style = MaterialTheme.typography.titleLarge); Text("duplicate groups", style = MaterialTheme.typography.labelSmall) }
+                                            }
+                                        }
+                                    }
+                                }
                                 item {
                                     Text(
                                         "Everything below goes to the Recycle Bin, so you can undo any of it for 30 days.",
