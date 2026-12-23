@@ -10,13 +10,11 @@ android {
     compileSdk { version = release(37) { minorApiLevel = 1 } }
     defaultConfig {
         applicationId = "com.omnifiles.app"
-        minSdk = 28        // androidx.pdf (read/render) supports API 28+
-        targetSdk = 36     // Play requires 36 now, 37 from Aug 2027. Raise after testing on Android 17.
+        minSdk = 28
+        targetSdk = 36
         versionCode = providers.environmentVariable("OMNI_VERSION_CODE").orNull?.toIntOrNull() ?: 14
         versionName = "1.0.0-rc2"
     }
-    // Release signing comes from the environment (CI secrets or your shell), never from the repo.
-    // Without OMNI_KEYSTORE_PATH the release build is simply left unsigned.
     signingConfigs {
         create("release") {
             val path = providers.environmentVariable("OMNI_KEYSTORE_PATH").orNull
@@ -61,7 +59,7 @@ dependencies {
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
-    implementation(libs.androidx.fragment) // BiometricPrompt needs a FragmentActivity
+    implementation(libs.androidx.fragment)
     implementation(libs.lifecycle.runtime.compose)
     implementation(libs.navigation3.runtime)
     implementation(libs.navigation3.ui)
@@ -72,6 +70,7 @@ dependencies {
 
     implementation(libs.work.runtime)
     implementation(libs.androidx.hilt.work)
+    implementation(libs.androidx.hilt.viewmodel.compose)
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
 }
