@@ -30,6 +30,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -111,10 +112,16 @@ fun SecurityScreen(onBack: () -> Unit, vm: SecurityViewModel = hiltViewModel()) 
 private fun Hub(onOpen: (Page) -> Unit, onKeys: () -> Unit) {
     LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item {
-            Text(
-                "These tools show risk indicators and known-bad file reputations. They are not a full antivirus: keep Google Play Protect switched on.",
-                style = MaterialTheme.typography.bodySmall,
-            )
+            Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) {
+                Row(Modifier.padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.Security, null, Modifier.padding(end = 14.dp), tint = MaterialTheme.colorScheme.primary)
+                    Column {
+                        Text("Protection centre", style = MaterialTheme.typography.titleMedium)
+                        Text("On-device checks work without API keys. Online reputation lookups are optional.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
+                        Text("Keep Google Play Protect enabled for app installation protection.", style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(top = 6.dp))
+                    }
+                }
+            }
         }
         val cards = listOf(
             Triple(Page.APPS, "Scan installed apps", "Explains which apps hold powerful or unusual permissions"),
@@ -124,7 +131,23 @@ private fun Hub(onOpen: (Page) -> Unit, onKeys: () -> Unit) {
         )
         items(cards) { (p, t, s) ->
             ElevatedCard(onClick = { onOpen(p) }, modifier = Modifier.fillMaxWidth()) {
-                ListItem(headlineContent = { Text(t) }, supportingContent = { Text(s) })
+                ListItem(
+                    leadingContent = {
+                        Icon(
+                            when (p) {
+                                Page.APPS -> Icons.Default.Apps
+                                Page.FILES -> Icons.Default.FolderOpen
+                                Page.AUDIT -> Icons.Default.VerifiedUser
+                                Page.CHECKSUM -> Icons.Default.Tag
+                                else -> Icons.Default.Security
+                            },
+                            null,
+                            tint = MaterialTheme.colorScheme.primary,
+                        )
+                    },
+                    headlineContent = { Text(t) },
+                    supportingContent = { Text(s) },
+                )
             }
         }
         item {
