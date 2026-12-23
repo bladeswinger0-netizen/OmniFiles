@@ -174,10 +174,14 @@ private fun Busy(text: String) = Column(Modifier.fillMaxSize().padding(24.dp), A
 private fun ReputationBlock(id: String, path: String?, vm: SecurityViewModel) {
     val results by vm.reputations.collectAsStateWithLifecycle()
     val checking by vm.checking.collectAsStateWithLifecycle()
+    val keys by vm.keys.collectAsStateWithLifecycle()
+    val hasOnlineProvider = keys.virusTotal.isNotBlank() || keys.malwareBazaar.isNotBlank()
     Column {
         results[id]?.forEach { Text(describe(it), style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(top = 2.dp)) }
-        if (path != null && id !in results) OutlinedButton(onClick = { vm.checkReputation(id, path) }, enabled = id !in checking) {
-            Text(if (id in checking) "Checking…" else "Check reputation (sends the hash only)")
+        if (path != null && id !in results && hasOnlineProvider) OutlinedButton(onClick = { vm.checkReputation(id, path) }, enabled = id !in checking) {
+            Text(if (id in checking) "Checking…" else "Optional online lookup · hash only")
+        } else if (path != null && id !in results) {
+            Text("Built-in checks are available without an API key. Online reputation lookup is optional and currently off.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
         }
     }
 }
