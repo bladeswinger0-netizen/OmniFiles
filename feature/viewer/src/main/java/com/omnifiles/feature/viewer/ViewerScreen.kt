@@ -40,6 +40,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.media3.common.util.UnstableApi
 import com.omnifiles.core.fs.Capability
 import com.omnifiles.feature.office.OfficeContent
 import com.omnifiles.feature.office.OfficeKind
@@ -47,6 +48,7 @@ import com.omnifiles.feature.office.OfficeSession
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
+@UnstableApi
 @Composable
 fun ViewerScreen(
     fileId: String,
