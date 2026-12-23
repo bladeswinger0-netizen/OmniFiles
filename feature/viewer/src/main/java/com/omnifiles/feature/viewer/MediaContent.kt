@@ -11,11 +11,13 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.media3.common.MediaItem
+import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
 import java.io.File
 
 /** Video and audio via Media3 ExoPlayer. Released with the composition, paused when the app stops. */
+@OptIn(UnstableApi::class)
 @Composable
 internal fun MediaContent(file: File, isAudio: Boolean) {
     val ctx = LocalContext.current
