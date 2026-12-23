@@ -114,7 +114,7 @@ private fun Hub(onOpen: (Page) -> Unit, onKeys: () -> Unit) {
         item {
             Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) {
                 Row(Modifier.padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.Security, null, Modifier.padding(end = 14.dp), tint = MaterialTheme.colorScheme.primary)
+                    Icon(Icons.Default.VerifiedUser, null, Modifier.padding(end = 14.dp), tint = MaterialTheme.colorScheme.primary)
                     Column {
                         Text("Protection centre", style = MaterialTheme.typography.titleMedium)
                         Text("On-device checks work without API keys. Online reputation lookups are optional.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
@@ -139,7 +139,7 @@ private fun Hub(onOpen: (Page) -> Unit, onKeys: () -> Unit) {
                                 Page.FILES -> Icons.Default.FolderOpen
                                 Page.AUDIT -> Icons.Default.VerifiedUser
                                 Page.CHECKSUM -> Icons.Default.Tag
-                                else -> Icons.Default.Security
+                                else -> Icons.Default.VerifiedUser
                             },
                             null,
                             tint = MaterialTheme.colorScheme.primary,
