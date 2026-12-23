@@ -121,10 +121,12 @@ class ReputationService @Inject constructor(private val keyStore: ApiKeyStore) {
     suspend fun lookup(sha256: String): List<Reputation> {
         cache[sha256]?.let { return it }
         val keys = keyStore.keys.value
-        val results = listOf(
-            if (keys.virusTotal.isBlank()) Reputation.NoKey(ReputationParsers.VT) else virusTotal(sha256, keys.virusTotal),
-            if (keys.malwareBazaar.isBlank()) Reputation.NoKey(ReputationParsers.MB) else malwareBazaar(sha256, keys.malwareBazaar),
-        )
+        // Only query services the user explicitly configured. Missing optional keys are not scan failures.
+        val results = buildList {
+            if (keys.virusTotal.isNotBlank()) add(virusTotal(sha256, keys.virusTotal))
+            if (keys.malwareBazaar.isNotBlank()) add(malwareBazaar(sha256, keys.malwareBazaar))
+        }
+        if (results.isEmpty()) return emptyList()
         if (results.none { it is Reputation.Failed }) cache[sha256] = results
         return results
     }
