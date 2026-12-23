@@ -31,6 +31,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -97,10 +98,14 @@ fun AnalyzerScreen(
                     val r = s.result
                     LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         item {
-                            if (s.volumeTotal > 0) Text(
-                                "${Formatter.formatShortFileSize(ctx, s.volumeTotal - s.volumeFree)} used of ${Formatter.formatShortFileSize(ctx, s.volumeTotal)}  •  ${Formatter.formatShortFileSize(ctx, s.volumeFree)} free",
-                                style = MaterialTheme.typography.titleMedium,
-                            )
+                            Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
+                                Column(Modifier.padding(18.dp)) {
+                                    Text("STORAGE SNAPSHOT", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                                    Text(if (s.volumeTotal > 0) Formatter.formatShortFileSize(ctx, s.volumeTotal - s.volumeFree) else Formatter.formatShortFileSize(ctx, r.totalBytes), style = MaterialTheme.typography.headlineMedium, modifier = Modifier.padding(top = 4.dp))
+                                    Text(if (s.volumeTotal > 0) "used · ${Formatter.formatShortFileSize(ctx, s.volumeFree)} free" else "identified across scanned files", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text("${r.totalFiles} files analyzed", style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(top = 12.dp))
+                                }
+                            }
                             Text(
                                 "Scanned ${r.totalFiles} files (${Formatter.formatShortFileSize(ctx, r.totalBytes)})",
                                 style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 4.dp, bottom = 12.dp),
